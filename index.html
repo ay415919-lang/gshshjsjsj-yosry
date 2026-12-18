@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أبو يسري — تدريب برمجي تفاعلي</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223e;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #061021;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #04101d;
+      border: none;
+    }
+
+    button.success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 66px);
+    }
+
+    aside {
+      border-left: 1px solid var(--border);
+      background: rgba(18, 26, 48, 0.55);
+      padding: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 66px);
+    }
+
+    .search-input, textarea, input[type="text"] {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input:focus, textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .chapter-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapter-item {
+      text-align: right;
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 9px 11px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .chapter-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+    }
+
+    main {
+      padding: 22px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.82rem; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .q-prompt {
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 1.02rem;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      text-align: right;
+      white-space: pre-wrap;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .code-editor {
+      width: 100%;
+      min-height: 170px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      background: #070b16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .q-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 18px;
+    }
+
+    dialog {
+      width: min(760px, 94vw);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { max-height: 240px; border-left: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">أبو يسري</span>
+      <span>منصة التدريب والاختبارات</span>
+    </div>
+    <div class="header-actions">
+      <button class="primary" id="openImportBtn">استيراد ملف الأسئلة الكامل</button>
+      <label class="btn" for="fileInput">رفع ملف .txt</label>
+      <input type="file" id="fileInput" accept=".txt" hidden />
+      <button class="danger" id="resetProgressBtn">تصفير التقدم</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <input type="text" class="search-input" id="chapterSearch" placeholder="ابحث عن فصل أو سؤال..." />
+      <div class="chapter-list" id="chapterList"></div>
+    </aside>
+
+    <main>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">إجمالي الفصول</div>
+          <div class="stat-value" id="statChapters">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">إجمالي الأسئلة</div>
+          <div class="stat-value" id="statQuestions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">تم حلها صحيحًا</div>
+          <div class="stat-value" id="statSolved">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">نسبة الإنجاز</div>
+          <div class="stat-value" id="statPercent">0%</div>
+        </div>
+      </div>
+
+      <section class="question-card" id="questionArea"></section>
+    </main>
+  </div>
+
+  <dialog id="importDialog">
+    <h3>استيراد بنك الأسئلة الكامل</h3>
+    <p style="color: var(--muted); font-size: 0.9rem;">
+      الصق محتوى ملف الأسئلة هنا ليتم تقسيمه تلقائيًا إلى فصول وأسئلة بدون إظهار الإجابات للطالب.
+    </p>
+    <textarea id="importText" rows="12" placeholder="الفصل 1: مقدمة..."></textarea>
+    <div class="modal-actions">
+      <button id="closeImportBtn">إلغاء</button>
+      <button class="primary" id="confirmImportBtn">استيراد وحفظ</button>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY_BANK = "abu_yosry_bank_v1";
+    const STORAGE_KEY_PROGRESS = "abu_yosry_progress_v1";
+
+    const DEFAULT_CHAPTER_TITLES = [
+      "مقدمة", "الحسابات والنصوص", "المتغيرات", "مراجعة الفهم", "جملة if",
+      "جمل if - else", "Else if", "مراجعة الفهم", "العامل المنطقي", "العملية التكرارية",
+      "مراجعة الفهم", "الدالة (1)", "الدالة (2)", "مراجعة الفهم", "الأنواع",
+      "المصفوفة", "مراجعة الفهم", "HTML(1)", "CSS(1)", "مراجعة الفهم",
+      "الشروط (4)", "التكرار (2)", "الدوال (3)", "مراجعة الفهم", "التكرار (3)",
+      "المصفوفات (2)", "مراجعة الفهم", "for of", "الشروط (5)", "مراجعة الفهم",
+      "الدوال (4)", "المخطط الانسيابي", "مراجعة الفهم", "HTML(2)", "CSS(2)",
+      "مراجعة الفهم", "جمل switch", "المتبقي (Modulo)", "مراجعة الفهم", "const / عدم المساواة",
+      "جمل while", "مراجعة الفهم", "CSS(3)", "إنشاء موقع ويب", "مراجعة الفهم",
+      "الدوال / for of / الباقي", "جمل switch(2)", "مراجعة الفهم", "جمل while(2)", "Arrays (3)",
+      "مراجعة الفهم", "عمليات المصفوفات (1)", "عمليات المصفوفات (2)", "مراجعة الفهم"
+    ];
+
+    const SEED_BANK = [
+      {
+        chapter: 1,
+        title: "مقدمة",
+        questions: [
+          {
+            id: "90001010",
+            type: "mcq",
+            prompt: 'اختر البرنامج الصحيح لعرض "Hello" في وحدة التحكم.',
+            options: [
+              'consolelog("Hello")',
+              'console.log("Hello");',
+              'console.logHello;',
+              'log.console("Hello");'
+            ],
+            answer: 'console.log("Hello");'
+          },
+          {
+            id: "90001020",
+            type: "code",
+            prompt: 'أنشئ برنامجك كما يلي:\n1. اعرض "Good morning" في وحدة التحكم.',
+            answer: 'console.log("Good morning");'
+          }
+        ]
+      },
+      ...DEFAULT_CHAPTER_TITLES.slice(1).map((title, idx) => ({
+        chapter: idx + 2,
+        title,
+        questions: []
+      }))
+    ];
+
+    function normalizeCode(str) {
+      return (str || "")
+        .replace(/\s+/g, " ")
+        .replace(/\s*([{};(),=<>!+\-*/])\s*/g, "$1")
+        .trim();
+    }
+
+    function stripAnswerMarker(line) {
+      return line.replace(/\s*←\s*الصحيح\s*$/g, "").trim();
+    }
+
+    function parseQuestionsText(rawText) {
+      const cleanText = rawText.replace(/\r\n/g, "\n");
+      const chapterRegex = /الفصل\s+(\d+)\s*:\s*([^\n]+)/g;
+      const matches = [...cleanText.matchAll(chapterRegex)];
+      if (!matches.length) return [];
+
+      const chapters = [];
+      for (let i = 0; i < matches.length; i++) {
+        const start = matches[i].index;
+        const end = i + 1 < matches.length ? matches[i + 1].index : cleanText.length;
+        const chapterNum = Number(matches[i][1]);
+        const title = matches[i][2].trim();
+        const block = cleanText.slice(start, end);
+
+        const qRegex = /(\d+)\)\s*السؤال:\s*([\s\S]*?)(?=\n\d+\)\s*السؤال:|\n={10,}|\s*$)/g;
+        const questions = [];
+        let qMatch;
+        while ((qMatch = qRegex.exec(block)) !== null) {
+          const qNum = qMatch[1];
+          const qBody = qMatch[2];
+
+          const typeMatch = qBody.match(/النوع:\s*([^\n]+)/);
+          const idMatch = qBody.match(/معرف السؤال:\s*(\d+)/);
+          const ansMatch = qBody.match(/الإجابة:\s*([\s\S]*)$/);
+
+          const typeText = typeMatch ? typeMatch[1].trim() : "";
+          const isMcq = typeText.includes("اختيار");
+
+          let promptPart = qBody.split(/\n\s*النوع:/)[0] || qBody;
+          promptPart = promptPart.trim();
+
+          let options = [];
+          const optsSectionMatch = qBody.match(/الخيارات:\s*\n([\s\S]*?)(?=\n\s*الإجابة:|\n\s*النوع:|$)/);
+          if (optsSectionMatch) {
+            const rawOpts = optsSectionMatch[1]
+              .split(/\n(?=\s*\d+\.\s*)/)
+              .map(s => s.replace(/^\s*\d+\.\s*/, ""))
+              .map(stripAnswerMarker)
+              .filter(Boolean);
+            options = rawOpts;
+          }
+
+          let answer = "";
+          if (ansMatch) {
+            const rawAnsLines = ansMatch[1].split("\n");
+            answer = rawAnsLines
+              .map((line, idx) => (idx === 0 ? line.trim() : line.replace(/^ {12}/, "")))
+              .join("\n")
+              .trim();
+          }
+
+          questions.push({
+            id: idMatch ? idMatch[1] : `${chapterNum}_${qNum}`,
+            type: isMcq ? "mcq" : "code",
+            prompt: promptPart,
+            options,
+            answer
+          });
+        }
+
+        chapters.push({ chapter: chapterNum, title, questions });
+      }
+      return chapters;
+    }
+
+    let bank = loadBank();
+    let progress = loadProgress();
+    let activeChapterIdx = 0;
+    let activeQuestionIdx = 0;
+    let draftAnswers = {};
+
+    function loadBank() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_BANK);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      return structuredClone(SEED_BANK);
+    }
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bank));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+    }
+
+    function renderStats() {
+      const totalChapters = bank.length;
+      const allQuestions = bank.flatMap(c => c.questions);
+      const totalQuestions = allQuestions.length;
+      const solved = allQuestions.filter(q => progress[q.id] === true).length;
+      const pct = totalQuestions ? Math.round((solved / totalQuestions) * 100) : 0;
+
+      document.getElementById("statChapters").textContent = totalChapters;
+      document.getElementById("statQuestions").textContent = totalQuestions;
+      document.getElementById("statSolved").textContent = solved;
+      document.getElementById("statPercent").textContent = pct + "%";
+    }
+
+    function renderChapters(filter = "") {
+      const listEl = document.getElementById("chapterList");
+      listEl.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+
+      bank.forEach((ch, idx) => {
+        const label = `الفصل ${ch.chapter}: ${ch.title}`;
+        const matchesText = !q || label.toLowerCase().includes(q) ||
+          ch.questions.some(item => item.prompt.toLowerCase().includes(q));
+        if (!matchesText) return;
+
+        const solvedCount = ch.questions.filter(item => progress[item.id] === true).length;
+        const btn = document.createElement("button");
+        btn.className = "chapter-item" + (idx === activeChapterIdx ? " active" : "");
+        btn.innerHTML = `<span>${label}</span><span class="pill">${solvedCount}/${ch.questions.length}</span>`;
+        btn.onclick = () => {
+          activeChapterIdx = idx;
+          activeQuestionIdx = 0;
+          renderChapters(document.getElementById("chapterSearch").value);
+          renderQuestion();
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const area = document.getElementById("questionArea");
+      const chapter = bank[activeChapterIdx];
+
+      if (!chapter || !chapter.questions.length) {
+        area.innerHTML = `
+          <h3>${chapter ? `الفصل ${chapter.chapter}: ${chapter.title}` : "لا توجد فصول"}</h3>
+          <p style="color: var(--muted); line-height: 1.7;">
+            لا توجد أسئلة مسجلة في هذا الفصل حاليًا. اضغط على <strong>استيراد ملف الأسئلة الكامل</strong> أو <strong>رفع ملف .txt</strong> لتحميل جميع الفصول والأسئلة تلقائيًا.
+          </p>
+        `;
+        return;
+      }
+
+      if (activeQuestionIdx >= chapter.questions.length) activeQuestionIdx = 0;
+      const q = chapter.questions[activeQuestionIdx];
+      const currentDraft = draftAnswers[q.id] ?? "";
+      const isSolved = progress[q.id] === true;
+
+      let inputHtml = "";
+      if (q.type === "mcq" && q.options && q.options.length) {
+        inputHtml = `<div class="options">` + q.options.map(opt => {
+          const selected = currentDraft === opt ? "selected" : "";
+          return `<button type="button" class="option-btn ${selected}" data-opt="${encodeURIComponent(opt)}">${escapeHtml(opt)}</button>`;
+        }).join("") + `</div>`;
+      } else {
+        inputHtml = `<textarea class="code-editor" id="codeAnswerInput" placeholder="اكتب إجابتك أو الكود هنا...">${escapeHtml(currentDraft)}</textarea>`;
+      }
+
+      area.innerHTML = `
+        <div class="q-meta">
+          <span>الفصل ${chapter.chapter}: ${escapeHtml(chapter.title)} — سؤال ${activeQuestionIdx + 1} من ${chapter.questions.length}</span>
+          <span>${isSolved ? "✅ تم الحل" : "⏳ لم يُحل بعد"}</span>
+        </div>
+        <div class="q-prompt">${escapeHtml(q.prompt)}</div>
+        ${inputHtml}
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="success" id="checkAnswerBtn">تحقق من الإجابة</button>
+        </div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="q-nav">
+          <button id="prevQBtn" ${activeQuestionIdx === 0 ? "disabled" : ""}>السؤال السابق</button>
+          <button id="nextQBtn" ${activeQuestionIdx === chapter.questions.length - 1 ? "disabled" : ""}>السؤال التالي</button>
+        </div>
+      `;
+
+      if (q.type === "mcq") {
+        area.querySelectorAll(".option-btn").forEach(btn => {
+          btn.onclick = () => {
+            const val = decodeURIComponent(btn.dataset.opt);
+            draftAnswers[q.id] = val;
+            renderQuestion();
+          };
+        });
+      } else {
+        const ta = document.getElementById("codeAnswerInput");
+        ta.addEventListener("input", () => { draftAnswers[q.id] = ta.value; });
+      }
+
+      document.getElementById("checkAnswerBtn").onclick = () => {
+        const feedback = document.getElementById("feedbackBox");
+        const userAns = (draftAnswers[q.id] || "").trim();
+        if (!userAns) {
+          feedback.className = "feedback err";
+          feedback.textContent = "اكتب أو اختر إجابتك أولاً.";
+          return;
+        }
+
+        const expected = (q.answer || "").trim();
+        const isCorrect = q.type === "mcq"
+          ? userAns === expected
+          : normalizeCode(userAns) === normalizeCode(expected);
+
+        if (isCorrect) {
+          progress[q.id] = true;
+          saveProgress();
+          renderStats();
+          renderChapters(document.getElementById("chapterSearch").value);
+          feedback.className = "feedback ok";
+          feedback.textContent = "إجابة صحيحة! أحسنت.";
+        } else {
+          feedback.className = "feedback err";
+          feedback.textContent = "الإجابة غير مطابقة بعد — جرّب تعديل الحل مرة أخرى.";
+        }
+      };
+
+      document.getElementById("prevQBtn").onclick = () => {
+        if (activeQuestionIdx > 0) {
+          activeQuestionIdx--;
+          renderQuestion();
+        }
+      };
+
+      document.getElementById("nextQBtn").onclick = () => {
+        if (activeQuestionIdx < chapter.questions.length - 1) {
+          activeQuestionIdx++;
+          renderQuestion();
+        }
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const dialog = document.getElementById("importDialog");
+    document.getElementById("openImportBtn").onclick = () => dialog.showModal();
+    document.getElementById("closeImportBtn").onclick = () => dialog.close();
+
+    document.getElementById("confirmImportBtn").onclick = () => {
+      const text = document.getElementById("importText").value;
+      const parsed = parseQuestionsText(text);
+      if (!parsed.length) {
+        alert("لم يتم العثور على فصول بصيغة (الفصل N: العنوان).");
+        return;
+      }
+      bank = parsed;
+      saveBank();
+      activeChapterIdx = 0;
+      activeQuestionIdx = 0;
+      dialog.close();
+      renderStats();
+      renderChapters();
+      renderQuestion();
+    };
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = parseQuestionsText(text);
+      if (!parsed.length) {
+        alert("تعذر استخراج الفصول من الملف.");
+        return;
+      }
+      bank = parsed;
+      saveBank();
+      activeChapterIdx = 0;
+      activeQuestionIdx = 0;
+      renderStats();
+      renderChapters();
+      renderQuestion();
+    });
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      if (!confirm("هل تريد تصفير جميع إجاباتك المحفوظة؟")) return;
+      progress = {};
+      draftAnswers = {};
+      saveProgress();
+      renderStats();
+      renderChapters();
+      renderQuestion();
+    };
+
+    document.getElementById("chapterSearch").addEventListener("input", (e) => {
+      renderChapters(e.target.value);
+    });
+
+    renderStats();
+    renderChapters();
+    renderQuestion();
+  </script>
+</body>
+</html>
